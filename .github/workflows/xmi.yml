@@ -1,0 +1,23 @@
+name: XMI iPhone (one build)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract XMI source
+        run: unzip -q XMI-1-source.zip -d XMI
+      - name: Validate model and compile device IPA
+        run: bash XMI/Tools/ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XMI-iPhone
+          path: XMI/dist/
+          if-no-files-found: error
+          retention-days: 3
